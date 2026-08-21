@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+
+  /* Rimuove le frecce dagli input numerici: nei campi antropometrici
+     l'incremento accidentale da rotellina è una fonte di errore clinico. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-clinical-500 ring-offset-1;
+  }
+}
+
+@layer components {
+  .field-label {
+    @apply block text-[11px] font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  .field-input {
+    @apply mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm
+           text-slate-900 shadow-sm transition
+           placeholder:text-slate-400
+           focus:border-clinical-500 focus:ring-1 focus:ring-clinical-500;
+  }
+
+  .panel {
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  }
+
+  .panel-header {
+    @apply flex items-center gap-2 border-b border-slate-200 px-4 py-2.5
+           text-[12px] font-semibold uppercase tracking-wide text-clinical-700;
+  }
+
+  .stat-label {
+    @apply text-[10px] font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  .stat-value {
+    @apply font-mono text-sm font-semibold tabular-nums text-slate-900;
+  }
+}
+
+/* Stampa: il referto va prodotto via PDF, ma la pagina resta stampabile. */
+@media print {
+  body {
+    @apply bg-white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .panel {
+    @apply border border-slate-300 shadow-none;
+    break-inside: avoid;
+  }
+}
