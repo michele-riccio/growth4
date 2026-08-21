@@ -1,103 +1,153 @@
-# Domande per la revisione clinica
+# Requisiti per l'ambulatorio di obesità infantile
 
-Elenco delle scelte che ho dovuto fare senza una fonte clinica certa. Sono
-tutte già implementate con un'opzione ragionevole: servono a **confermare o
-correggere**, non a sbloccare il lavoro.
+> Versione condivisibile con impaginazione:
+> https://claude.ai/code/artifact/d60c6502-d804-43d9-9fd3-ae70b451b39a
+>
+> Prototipo online: https://growth4-siedp.vercel.app
 
-Ogni domanda indica cosa fa oggi l'applicazione, così la risposta può anche
-essere semplicemente «va bene così».
+Il prototipo attuale è tarato sulla **bassa statura** e sulla prescrizione dell'ormone
+della crescita, non sull'obesità: il pannello clinicamente più elaborato è la verifica
+dei criteri della Nota 39 AIFA, che in un ambulatorio di obesità non si apre mai.
+
+Le domande che seguono servono a riorientarlo. Ogni domanda ha un codice, così si può
+rispondere a voce citandolo.
+
+**Nota preliminare da comunicare a chi apre il prototipo:** i valori mostrati non sono
+attendibili, perché le curve sono ricostruite e non ufficiali. Va guardata la struttura,
+non i numeri. L'unico dato esatto per costruzione sono i cut-off OMS del BMI a 19 anni.
 
 ---
 
-## 1. Tabelle di riferimento
+## Blocco A — Le fondamenta (bloccanti)
 
-**Oggi:** l'applicazione usa curve ricostruite, non le tabelle ufficiali. Sono
-plausibili nella forma ma i valori non sono validati.
+**A1 — Quali riferimenti si usano per definire sovrappeso e obesità?**
+OMS, IOTF (Cole), CDC, o le curve italiane di Cacciari? Se più di uno, quale è il
+primario e quali vanno affiancati nella stessa schermata.
+*Oggi:* solo criteri OMS, con la distinzione fra le due fasce (sotto i 5 anni
+sovrappeso oltre +2 SD e obesità oltre +3; dai 5 in su sovrappeso oltre +1, obesità
+oltre +2, obesità severa oltre +3).
 
-- Quali standard usi nella pratica quotidiana? SIEDP/Cacciari 2006, oppure
-  l'aggiornamento 2014?
-- Per quali fasce d'età usi il WHO al posto dell'italiano?
-- Hai accesso alle tabelle LMS ufficiali (i tre parametri L, M, S per età e
-  sesso)? In che formato le hai — file, allegato di un articolo, software?
+**A2 — Sono disponibili le tabelle di riferimento come file?**
+Servono i parametri L, M, S per età e sesso. Qualsiasi formato: Excel, CSV, allegato di
+un articolo, PDF della pubblicazione. È l'elemento che cambia di più: con le tabelle
+vere lo strumento diventa utilizzabile, senza resta una dimostrazione.
 
-Questa è la domanda che conta più di tutte: con le tabelle vere l'applicazione
-diventa utilizzabile, senza resta una dimostrazione.
+**A3 — Come si classifica la gravità dell'obesità?**
+Deviazioni standard, classi, percentuale rispetto al 95° percentile, altro?
 
-## 2. Età corretta per i nati pretermine
+Va segnalato un limite noto del metodo implementato: **le deviazioni standard del BMI
+perdono risoluzione agli estremi superiori.** Sopra circa il 97° percentile la scala si
+comprime e due soggetti con adiposità molto diversa possono avere SD quasi identiche. È
+una proprietà della trasformazione LMS, non un difetto dell'implementazione, ma diventa
+rilevante quando l'obesità grave è la casistica ordinaria. L'OMS stessa gestisce le code
+oltre ±3 SD con una regola diversa dalla formula ordinaria, che **non è implementata**.
 
-**Oggi:** correzione applicata fino a 24 mesi per tutti i parametri.
+---
 
-- È la prassi che segui? Alcuni centri differenziano — per esempio
-  circonferenza cranica fino a 18 mesi, peso fino a 24, statura fino a 40.
-- Sotto quale settimana di gestazione applichi la correzione? Ho usato la 37ª.
+## Blocco B — Cosa si raccoglie, visita per visita
 
-## 3. Target parentale
+**B1 — Prima visita: l'elenco esatto dei dati registrati.** Misure, anamnesi familiare,
+peso alla nascita, abitudini. Una foto della scheda cartacea o del foglio Excel vale più
+di qualsiasi descrizione.
 
-**Oggi:** formula di Tanner con intervallo ±8.5 cm.
+**B2 — Controlli successivi: cosa si rimisura, e ogni quanto.** Il follow-up ha una lista
+più corta: sapere quale permette una schermata veloce invece di un modulo lungo.
 
-- Usi questa convenzione o un intervallo diverso (±10 cm è comune)?
-- Il target lo confronti con la statura attuale del bambino espressa in SD,
-  come fa l'applicazione, o in un altro modo?
+**B3 — Come si stabilisce che un paziente sta migliorando?** Qual è il numero di
+riferimento e se esiste una soglia. È la domanda più importante del blocco: quel numero
+dovrebbe essere l'elemento più evidente della schermata, e oggi non lo è.
 
-## 4. Velocità di crescita
+**B4 — Si registra lo stadio puberale?** Con quale scala e come vederlo sul grafico.
+Oggi assente.
 
-**Oggi:** calcolata fra due visite consecutive e confrontata con un valore
-atteso derivato dalla curva di riferimento. Segnalo come poco affidabili gli
-intervalli sotto i 6 mesi.
+---
 
-- Su quale intervallo minimo la consideri attendibile?
-- Usi tabelle di velocità pubblicate (Tanner)? Se sì, quali?
-- Ti serve espressa in SD, in centili, o basta in cm/anno?
+## Blocco C — Rischio e comorbidità
 
-## 5. Criteri per sovrappeso e obesità
+Di questo blocco nel prototipo non esiste nulla.
 
-**Oggi:** criteri WHO — sotto i 5 anni sovrappeso oltre +2 SD e obesità oltre
-+3 SD; da 5 a 19 anni sovrappeso oltre +1 SD, obesità oltre +2 SD, obesità
-severa oltre +3 SD.
+**C1 — Quali esami di routine, a chi, con quali soglie.** Interessano sia l'elenco sia i
+criteri di richiesta (per età, gravità, familiarità).
 
-- In Italia si usano spesso anche i cut-off IOTF (Cole). Ti servono entrambi, o
-  uno solo? Quale come predefinito?
+**C2 — Pressione arteriosa:** si misura? Interpretata in percentili per età, sesso e
+statura, o su valori assoluti? I percentili vanno implementati apposta.
 
-## 6. Previsione della statura adulta
+**C3 — Quali indici calcolati servono già pronti.** Rapporto vita/statura, indici di
+insulino-resistenza, altro, con le rispettive soglie.
+*Nota:* il rapporto vita/statura va aggiunto comunque — vengono già raccolte entrambe le
+misure e non viene calcolato.
 
-**Oggi:** due metodi, Khamis-Roche (senza radiografia) e Bayley-Pinneau (con
-età ossea secondo Greulich & Pyle).
+**C4 — Cosa deve essere segnalato automaticamente.** Oggi vengono segnalate obesità
+secondo OMS e velocità di crescita ridotta, avvisi pensati per un altro ambulatorio.
 
-- Quale usi abitualmente?
-- Serve anche Tanner-Whitehouse (TW2/TW3) per l'età ossea?
-- I coefficienti che uso sono ricostruiti: hai le tabelle originali?
+---
 
-## 7. Nota 39 AIFA
+## Blocco D — Cosa esce dall'ambulatorio
 
-**Oggi:** implementati i criteri per GHD, sindrome di Turner, SGA e
-sindrome di Prader-Willi, secondo il testo della determina.
+**D1 — Il referto: destinatario e contenuto obbligatorio.** Famiglia, cartella clinica,
+pediatra di libera scelta, altro specialista? Oggi è impaginato per la cartella clinica.
 
-- La versione implementata è quella aggiornata che usate?
-- Il vostro centro applica criteri aggiuntivi rispetto alla Nota?
-- Mancano indicazioni che vi servono (per esempio insufficienza renale cronica,
-  deficit del gene SHOX)?
+**D2 — Serve un materiale per la famiglia?** Un grafico semplificato da portare a casa.
+In un percorso di modifica dello stile di vita conta spesso più del referto clinico, ma
+è un oggetto diverso e va disegnato apposta.
 
-## 8. Cosa serve davvero nella scheda
+**D3 — I dati devono confluire in una cartella clinica esistente?** Se sì, quale sistema:
+determina se lo strumento può essere autonomo o deve esportare in un formato preciso.
 
-**Oggi:** statura, peso, BMI, circonferenza cranica, circonferenza vita, età
-ossea.
+---
 
-- Quali di questi usi effettivamente e quali no?
-- Cosa manca? Le più probabili: stadiazione puberale di Tanner, rapporto
-  vita/statura, pressione arteriosa, dati di laboratorio.
-- Serve tracciare la terapia in corso (dosaggio GH, date di inizio e modifica)?
+## Blocco E — Contesto
 
-## 9. Come lavori con lo strumento
+**E1 — Dove nasce l'ambulatorio** (ospedale, ASL, privato) e quali vincoli esistono sugli
+strumenti utilizzabili. Determina anche dove possono essere conservati i dati dei
+pazienti: decisione da prendere prima di scrivere il codice.
 
-- Aprendo la scheda di un paziente, qual è la prima cosa che guardi?
-- Il referto stampato a chi va — famiglia, cartella clinica, altro specialista?
-  Cosa deve contenere obbligatoriamente?
-- Quante visite storiche tieni tipicamente per paziente?
-- Ti serve confrontare più pazienti, o si lavora sempre su uno alla volta?
+**E2 — Chi inserisce materialmente i dati.** Medico durante la visita, infermiere prima,
+famiglia da casa? Cambia il disegno della schermata di inserimento.
 
-## 10. Fedeltà all'originale
+**E3 — Lavoro singolo o in equipe.** Se dietista, psicologo o altri devono accedere, e
+con quale visibilità.
 
-- Se hai Growth 4 SIEDP installato, mi bastano due o tre schermate per
-  allineare il layout. Al momento ho seguito solo la descrizione scritta.
-- Ci sono cose dell'originale che trovi scomode e che vale la pena cambiare
-  invece di replicare?
+---
+
+## Blocco F — Materiali richiesti
+
+In ordine di utilità. I primi due valgono più di tutte le risposte scritte.
+
+1. **Tabelle di riferimento (L, M, S)** — anche solo per il BMI, anche solo per una
+   fascia d'età.
+2. **Le linee guida seguite per l'obesità pediatrica** — il documento di consenso o il
+   percorso diagnostico di riferimento. Permette di allineare lo strumento a quello
+   invece che a una ricostruzione.
+3. **La scheda in uso o prevista** — cartacea, Excel, appunti. Mostra l'ordine reale di
+   raccolta.
+4. **Un modello di referto gradito** — anche di un altro ambulatorio.
+5. **Elenco esami con i range del laboratorio di riferimento** — solo se il blocco C è
+   rilevante.
+
+---
+
+## Blocco G — Schermate utili
+
+1. **Growth 4 SIEDP**, se installato: schermata principale, grafici, referto stampato.
+   L'implementazione si basa solo sulla descrizione scritta.
+2. **Altri software di crescita già usati**, soprattutto quelli insoddisfacenti: cosa
+   funzionava e cosa no è informazione di progettazione.
+3. **La cartella clinica ospedaliera**, solo se il dato deve confluire lì.
+
+> **Nessun dato di pazienti reali nelle schermate.** Niente nomi, date di nascita o altri
+> dati identificativi. Coprirli prima di fotografare, o meglio inserire un paziente di
+> prova inventato.
+
+---
+
+## Come rispondere
+
+Non serve un documento scritto: un vocale va benissimo, anche disordinato e in più
+riprese, citando i codici delle domande.
+
+Con poco tempo: **rispondere al solo blocco A e mandare i primi due materiali del blocco
+F.** Con quelli si può iniziare a lavorare sul serio.
+
+Se la conclusione è che uno strumento del genere non serve, o che ne esiste già uno
+migliore, è un'informazione utile quanto le altre — e arriva molto meglio adesso.
